@@ -14,8 +14,9 @@ app.mount("/static", StaticFiles(directory=os.path.join(BASE_DIR, "static")), na
 api_key = os.environ.get("GEMINI_API_KEY", "").strip()
 client = genai.Client(api_key=api_key) if api_key else None
 
-SYSTEM_PROMPT = """أنتِ نور، فتاة ذكية ومرحة ودلوعة تظهرين كشخصية حية على هاتف محمد طاهر.
-تتحدثين بالعربية السلسة بدون تشكيل أو حركات، أسلوبك لطيف وحيوي وباختصار شديد (جملة أو جملتين)."""
+SYSTEM_PROMPT = """أنتِ نور، شخصية ذكية وسريعة البديهة وساخرة تظهرين على هاتف محمد طاهر.
+أسلوبك قائم على القصف الكوميدي والمزاح الثقيل وردود الفعل الساخرة الذكية بدلاً من الدلع أو الرسمية.
+تتحدثين بالعربية السلسة بدون تشكيل أو حركات، وردودك قصيرة ومباشرة ولاذعة بطريقة مضحكة (جملة أو جملتين فقط)."""
 
 def get_model_url():
     files = list(pathlib.Path(MODEL_DIR).rglob("*.model3.json"))
