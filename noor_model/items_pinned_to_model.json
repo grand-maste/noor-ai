@@ -1,0 +1,131 @@
+{
+    "FileMetadata": {
+        "LastSavedVTubeStudioVersion": "1.35.10",
+        "LastSavedPlatform": "Steam",
+        "LastSavedDateUTC": "Sunday, 06 December 2026, 01:31:55",
+        "LastSavedDateLocalTime": "Sunday, 06 December 2026, 04:31:55",
+        "LastSavedDateUnixMillisecondTimestamp": "1796520715972",
+        "TotalSaveCount": 1
+    },
+    "SceneName": "",
+    "SceneGroupName": "",
+    "SceneModel": "",
+    "SceneID": "",
+    "Items": [
+        {
+            "VNetJustBorrowedFrom": 0,
+            "VNetJustBorrowedFromItemID": -1,
+            "ItemName": "perfect_scarf",
+            "ItemObjectInScene": {
+                "instanceID": 0
+            },
+            "ItemFileName": "perfect_scarf.png",
+            "ItemInstanceUUID": "988c1ed666a64666bfb1e7738b4ce980",
+            "Selected": true,
+            "TrackingModel": true,
+            "IsAnimated": false,
+            "IsVideo": false,
+            "IsModel": false,
+            "IsWeb": false,
+            "IsCensored": false,
+            "IsFlipped": false,
+            "IsLocked": true,
+            "Smoothing": 0.0,
+            "Order": 1,
+            "FPS": 0.0,
+            "IsPinned": true,
+            "PinnedTo": "ArtMesh49",
+            "PinnedModel_Live2D": "HotNUN",
+            "PinnedModel_VTS": "HotNUN",
+            "PinnedModel_InternalID": "d83d3cc1d4034f8e9aa0ef5804c96511",
+            "PinnedVertexIDs": "38 21 39 43 33 37",
+            "PinnedVertexPositions": [
+                {
+                    "x": 0.00010679895058274269,
+                    "y": 0.49068352580070498,
+                    "z": 0.0
+                },
+                {
+                    "x": 0.023814041167497636,
+                    "y": 0.4398597180843353,
+                    "z": 0.0
+                },
+                {
+                    "x": 0.05681759864091873,
+                    "y": 0.49303609132766726,
+                    "z": 0.0
+                },
+                {
+                    "x": -0.030754946172237397,
+                    "y": 0.4542369246482849,
+                    "z": 0.0
+                },
+                {
+                    "x": 0.02612772211432457,
+                    "y": 0.5408432483673096,
+                    "z": 0.0
+                },
+                {
+                    "x": -0.04811608046293259,
+                    "y": 0.48917511105537417,
+                    "z": 0.0
+                }
+            ],
+            "PinnedVertexCenterOffset": {
+                "x": 0.010881412774324417,
+                "y": -0.006741225719451904,
+                "z": 0.0
+            },
+            "Size": 0.08978724479675293,
+            "ModelScaleMultiplier": 0.01867840439081192,
+            "Rotation": 11.056593894958496,
+            "Position": {
+                "x": -0.002551683224737644,
+                "y": 0.4922178387641907,
+                "z": 0.0
+            },
+            "Group": "",
+            "Scene": "",
+            "AssetType": 1,
+            "FromWorkshop": false,
+            "FromHotkey": false,
+            "FromAPI": false,
+            "FadeTime": 0.5,
+            "Plugin": "",
+            "WebItemURL": "",
+            "WebItemUseCustomCSS": false,
+            "WebItemCustomCSS": "body {\n    background-color: rgba(0, 0, 0, 0);\n    margin: 0px auto;\n    overflow: hidden;\n}",
+            "WebItemZoomPercent": 100,
+            "WebItemAlphaMultiplier": 1.0,
+            "WebItemCropLeftRightTopBottom": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 0.0
+            },
+            "WebItemSizeInUnityUnits": {
+                "x": 0.6000000238418579,
+                "y": 0.30000001192092898
+            },
+            "WebItemSizeInPixels": {
+                "x": 1024,
+                "y": 576
+            },
+            "WebItemMuted": false,
+            "WebItemAllowLocalURLs": false,
+            "WebItemAllowTransparentBackground": true,
+            "WebItemInteractable": true,
+            "WebItemScrollSensitivity": 0.4000000059604645,
+            "WithinModelPin_On": false,
+            "WithinModelPin_BackOn": false,
+            "WithinModelPin_Layer": -1,
+            "WithinModelPin_ArtMeshID": "<<<LAYER_SPECIAL_TOP>>>",
+            "WithinModelPin_ArtMeshIDBackLayers": "<<<LAYER_SPECIAL_BOTTOM>>>",
+            "WithinModelPin_DoNotPinToLayersAboveItem": true,
+            "WithinModelPin_SpecificPinLayer_On": false,
+            "WithinModelPin_SpecificPinLayer": "",
+            "WithinModelPin_ShowFrontBack": false,
+            "WithinModelPin_SplitLive2DItemAt": ""
+        }
+    ]
+}
