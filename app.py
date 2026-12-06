@@ -125,7 +125,7 @@ async function startNoor() {{
     const idxOpen = core.getParameterIndex('ParamMouthOpenY');
     const idxForm = core.getParameterIndex('ParamMouthForm');
     const origCoreUpdate = core.update.bind(core);
-    core.update = function() {
+    core.update = function() {{
       const speaking = Boolean(isTalking && currentMouth > 0.02);
       smoothMouth = speaking ? (smoothMouth + (currentMouth - smoothMouth) * 0.75) : 0.0;
       const sm = speaking ? 0.25 : -0.25;
@@ -134,8 +134,8 @@ async function startNoor() {{
       core.setParameterValueById('ParamMouthOpenY', smoothMouth);
       core.setParameterValueById('ParamMouthForm', sm);
       origCoreUpdate();
-    };
-  } catch (err) {{
+    }};
+  }} catch (err) {{
     replyBox.innerText = 'السبب: ' + (err.message || err);
   }}
 }}
