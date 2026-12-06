@@ -10,7 +10,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_DIR = os.path.join(BASE_DIR, "noor_model")
 
 if os.path.exists(MODEL_DIR):
-    app.mount("/model", StaticFiles(directory=MODEL_DIR), name="model"); app.mount("/static", StaticFiles(directory=os.path.join(BASE_DIR, "static")), name="static")
+    app.mount("/model", StaticFiles(directory=MODEL_DIR), name="model"); app.mount("/static", StaticFiles(directory=os.path.join(BASE_DIR, "static")), name="static"); app.mount("/static", StaticFiles(directory=os.path.join(BASE_DIR, "static")), name="static")
 
 api_key = os.environ.get("GEMINI_API_KEY", "").strip()
 client = genai.Client(api_key=api_key) if api_key else None
@@ -88,8 +88,8 @@ async function setupLive2D() {{
   if (!modelUrl) return;
   try {{
     await loadScript("/static/core.js");
-    await loadScript("https://jsdelivr.net");
-    await loadScript("https://jsdelivr.net");
+    await loadScript("/static/pixi.js");
+    await loadScript("/static/pixi.js");
     const app = new PIXI.Application({{ view: document.getElementById('canvas'), autoStart: true, resizeTo: window, transparent: true }});
     model = await PIXI.live2d.Live2DModel.from(modelUrl);
     app.stage.addChild(model);
