@@ -73,7 +73,7 @@ async function startNoor() {
       resizeTo: window,
       transparent: true
     });
-    model = await PIXI.live2d.Live2DModel.from('/model/HatNUN.model3.json');
+    model = await PIXI.live2d.Live2DModel.from('/model/HotNUN.model3.json');
     app.stage.addChild(model);
     const scale = Math.min(window.innerWidth / model.width, window.innerHeight / model.height) * 1.35;
     model.scale.set(scale);
