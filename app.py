@@ -1,4 +1,130 @@
+import os, re, io, json, base64, pathlib
+from datetime import date
+from fastapi import FastAPI, Form, Request
+from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+import edge_tts
+from google import genai
 
+app = FastAPI()
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MODEL_DIR = os.path.join(BASE_DIR, "noor_model")
+DB_FILE = os.path.join(BASE_DIR, "users_db.json")
+ADMIN_PASS = "05367331430Mt"
+
+app.mount("/model", StaticFiles(directory=MODEL_DIR), name="model")
+app.mount("/static", StaticFiles(directory=os.path.join(BASE_DIR, "static")), name="static")
+
+api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+client = genai.Client(api_key=api_key) if api_key else None
+
+def load_db():
+    if os.path.exists(DB_FILE):
+        try:
+            with open(DB_FILE, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            pass
+    default_db = {
+        "global_style": "أسلوب قصف كوميدي ساخر ولاذع وخفيف دم بدون دلع أو مجاملة، في جملة أو جملتين قصيرتين فقط.",
+        "codes": {
+            "MT-VIP": {
+                "name": "محمد طاهر (المالك)",
+                "notes": "هذا مبرمجك ومالكك، احترميه وامزحي معه بلطف وذكاء بدون إهانة.",
+                "active": True,
+                "daily_limit": 9999,
+                "used_today": 0,
+                "last_date": str(date.today())
+            }
+        }
+    }
+    save_db(default_db)
+    return default_db
+
+def save_db(data):
+    with open(DB_FILE, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+def get_model_url():
+    files = list(pathlib.Path(MODEL_DIR).rglob("*.model3.json"))
+    return "/model/" + files[0].relative_to(MODEL_DIR).as_posix() if files else "/model/HatNUN.model3.json"
+
+@app.get("/manifest.json")
+async def manifest():
+    return JSONResponse({
+        "name": "نور - المساعد الذكي",
+        "short_name": "نور",
+        "start_url": "/",
+        "display": "standalone",
+        "background_color": "#0f172a",
+        "theme_color": "#0f172a",
+        "icons": [
+            {"src": "/static/icon-192.png", "sizes": "192x192", "type": "image/png"},
+            {"src": "/static/icon-512.png", "sizes": "512x512", "type": "image/png"}
+        ]
+    })
+
+@app.post("/verify")
+async def verify(code: str = Form(...)):
+    db = load_db()
+    user = db["codes"].get(code.strip())
+    if not user:
+        return {"ok": False, "msg": "الكود غير صحيح! تواصل مع محمد طاهر."}
+    if not user.get("active", True):
+        return {"ok": False, "msg": "تم إيقاف هذا الكود من قبل المدير."}
+    return {"ok": True, "name": user.get("name", "")}
+
+@app.post("/chat")
+async def chat(text: str = Form(...), code: str = Form("")):
+    db = load_db()
+    user = db["codes"].get(code.strip())
+    if not user or not user.get("active", True):
+        return {"locked": True, "reply": "تم إيقاف وصولك أو الكود غير صالح.", "audio_b64": ""}
+    today_str = str(date.today())
+    if user.get("last_date") != today_str:
+        user["used_today"] = 0
+        user["last_date"] = today_str
+    if user["used_today"] >= user.get("daily_limit", 30):
+        return {"locked": False, "reply": "خلصت رسائلك المجانية لليوم، ارجع بكرة!", "audio_b64": ""}
+    user["used_today"] += 1
+    save_db(db)
+    if not client:
+        return {"reply": "يرجى إضافة مفتاح GEMINI_API_KEY في إعدادات السحابة.", "audio_b64": ""}
+    prompt = f"أنتِ نور، شخصية ذكية وسريعة البديهة على هاتف {user['name']}.\nالأسلوب العام المطلوب من المدير: {db['global_style']}\nملاحظات سرية عن هذا المستخدم: {user['notes']}\nقواعد: ردي بنفس لغة المستخدم (عربي بدون تشكيل أو تركي عامي) في جملة أو جملتين قصيرتين فقط."
+    resp = client.models.generate_content(model="gemini-3.1-flash-lite", contents=f"{prompt}\nالمستخدم ({user['name']}): {text}")
+    reply = re.sub(r"\[CMD:.*?\]", "", resp.text).strip()
+    is_arabic = bool(re.search(r"[\u0600-\u06FF]", reply))
+    voice = "ar-SY-AmanyNeural" if is_arabic else "tr-TR-EmelNeural"
+    comm = edge_tts.Communicate(reply, voice, pitch="+2Hz" if is_arabic else "+4Hz", rate="+6%" if is_arabic else "+8%")
+    buf = io.BytesIO()
+    async for chunk in comm.stream():
+        if chunk["type"] == "audio":
+            buf.write(chunk["data"])
+    return {"reply": reply, "audio_b64": base64.b64encode(buf.getvalue()).decode("utf-8")}
+
+@app.post("/admin/api")
+async def admin_api(request: Request):
+    form = await request.form()
+    if form.get("password") != ADMIN_PASS:
+        return {"ok": False}
+    db = load_db()
+    act = form.get("action")
+    if act == "global":
+        db["global_style"] = form.get("style", "")
+    elif act == "add":
+        c = form.get("code", "").strip()
+        if c:
+            db["codes"][c] = {"name": form.get("name", "صديق"), "notes": form.get("notes", ""), "active": True, "daily_limit": int(form.get("limit") or 30), "used_today": 0, "last_date": str(date.today())}
+    elif act == "toggle":
+        c = form.get("code")
+        if c in db["codes"]:
+            db["codes"][c]["active"] = not db["codes"][c]["active"]
+    elif act == "delete":
+        c = form.get("code")
+        if c in db["codes"] and c != "MT-VIP":
+            del db["codes"][c]
+    save_db(db)
+    return {"ok": True, "db": db}
 @app.get("/", response_class=HTMLResponse)
 async def index():
     m_url = get_model_url()
