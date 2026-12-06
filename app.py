@@ -91,13 +91,33 @@ async function startNoor() {{
     model.y = window.innerHeight * 0.03;
     statusEl.innerText = 'نور السحابية جاهزة ✨';
 
-    // تطبيق قيمة الفم بعد تحديث حركات الموديل التلقائية مباشرة حتى لا تطغى عليها
+    // إيقاف الحركات العشوائية التلقائية للموديل وقفل الفم على 0.0 أثناء الصمت
+    if (model.internalModel.motionManager) {{
+      model.internalModel.motionManager.stopAllMotions();
+      model.internalModel.motionManager.groups.idle = null;
+    }}
+    const core = model.internalModel.coreModel;
+    const mouthParams = ['ParamMouthOpenY', 'ParamMouthOpen', 'PARAM_MOUTH_OPEN_Y'];
+    if (core._model && core._model.parameters) {{
+      for (let i = 0; i < core._model.parameters.count; i++) {{
+        const id = core._model.parameters.ids[i];
+        if (id.toLowerCase().includes('mouth') && id.toLowerCase().includes('open') && !mouthParams.includes(id)) {{
+          mouthParams.push(id);
+        }}
+      }}
+    }}
+
     const origUpdate = model.internalModel.update.bind(model.internalModel);
     model.internalModel.update = function(dt, now) {{
       origUpdate(dt, now);
-      const target = isTalking ? currentMouth : 0.0;
-      smoothMouth += (target - smoothMouth) * 0.55;
-      model.internalModel.coreModel.setParameterValueById('ParamMouthOpenY', smoothMouth);
+      if (isTalking) {{
+        smoothMouth += (currentMouth - smoothMouth) * 0.65;
+      }} else {{
+        smoothMouth = 0.0;
+      }}
+      for (const pid of mouthParams) {{
+        core.setParameterValueById(pid, smoothMouth);
+      }}
     }};
   }} catch (err) {{
     statusEl.innerText = 'تنبيه تحميل الشخصية';
