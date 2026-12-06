@@ -122,25 +122,20 @@ async function startNoor() {{
     }}
 
     const core = model.internalModel.coreModel;
-    function forceParams(mouthVal, smileVal) {{
-      core.setParameterValueById('ParamMouthOpenY', mouthVal);
-      core.setParameterValueById('ParamMouthForm', smileVal);
-    }}
-
-    const origUpdate = model.internalModel.update.bind(model.internalModel);
-    model.internalModel.update = function(dt, now) {{
-      const speaking = Boolean(isTalking && currentMouth > 0.025);
-      if (speaking) {{
-        smoothMouth += (currentMouth - smoothMouth) * 0.72;
-      }} else {{
-        smoothMouth = 0.0;
-      }}
-      const sm = speaking ? 0.2 : -0.15;
-      forceParams(smoothMouth, sm);
-      origUpdate(dt, now);
-      forceParams(smoothMouth, sm);
-    }};
-  }} catch (err) {{
+    const idxOpen = core.getParameterIndex('ParamMouthOpenY');
+    const idxForm = core.getParameterIndex('ParamMouthForm');
+    const origCoreUpdate = core.update.bind(core);
+    core.update = function() {
+      const speaking = Boolean(isTalking && currentMouth > 0.02);
+      smoothMouth = speaking ? (smoothMouth + (currentMouth - smoothMouth) * 0.75) : 0.0;
+      const sm = speaking ? 0.25 : -0.25;
+      if (idxOpen >= 0) core.setParameterValueByIndex(idxOpen, smoothMouth);
+      if (idxForm >= 0) core.setParameterValueByIndex(idxForm, sm);
+      core.setParameterValueById('ParamMouthOpenY', smoothMouth);
+      core.setParameterValueById('ParamMouthForm', sm);
+      origCoreUpdate();
+    };
+  } catch (err) {{
     replyBox.innerText = 'السبب: ' + (err.message || err);
   }}
 }}
