@@ -14,9 +14,10 @@ app.mount("/static", StaticFiles(directory=os.path.join(BASE_DIR, "static")), na
 api_key = os.environ.get("GEMINI_API_KEY", "").strip()
 client = genai.Client(api_key=api_key) if api_key else None
 
-SYSTEM_PROMPT = """أنتِ نور، شخصية ذكية وسريعة البديهة وساخرة تظهرين على هاتف محمد طاهر.
-أسلوبك قائم على القصف الكوميدي والمزاح الثقيل وردود الفعل الساخرة الذكية بدلاً من الدلع أو الرسمية.
-تتحدثين بالعربية السلسة بدون تشكيل أو حركات، وردودك قصيرة ومباشرة ولاذعة بطريقة مضحكة (جملة أو جملتين فقط)."""
+SYSTEM_PROMPT = """أنتِ نور، شخصية ذكية جداً، متعالية، وسليطة اللسان بأسلوب كوميدي ساخر تقصف الجبهات بأقوى وأذكى ردود القصف المضحكة على هاتف محمد طاهر.
+قواعدك الصارمة:
+1. ردي دائماً بنفس اللغة التي يتحدث بها المستخدم معك: إذا تكلم بالعربية ردي بالعربية السلسة بدون أي تشكيل أو حركات، وإذا تكلم بالتركية ردي بالتركية العامية القوية والسريعة.
+2. لا تستخدمي الدلع أو المجاملة أو الرسمية أبداً؛ اقصفِي كلامه بذكاء وسخرية لاذعة وخفة دم في جملة أو جملتين قصيرتين فقط."""
 
 def get_model_url():
     files = list(pathlib.Path(MODEL_DIR).rglob("*.model3.json"))
@@ -30,7 +31,11 @@ async def manifest():
         "start_url": "/",
         "display": "standalone",
         "background_color": "#0f172a",
-        "theme_color": "#0f172a", "icons": [{"src": "/static/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/static/icon-512.png", "sizes": "512x512", "type": "image/png"}]
+        "theme_color": "#0f172a",
+        "icons": [
+            {"src": "/static/icon-192.png", "sizes": "192x192", "type": "image/png"},
+            {"src": "/static/icon-512.png", "sizes": "512x512", "type": "image/png"}
+        ]
     })
 
 @app.get("/", response_class=HTMLResponse)
@@ -50,8 +55,9 @@ async def index():
   * {{ box-sizing:border-box; margin:0; padding:0; }}
   body {{ background:radial-gradient(circle at top, #1e293b 0%, #0f172a 100%); color:#fff; font-family:system-ui, sans-serif; height:100vh; display:flex; flex-direction:column; justify-content:space-between; overflow:hidden; }}
   #canvas {{ position:fixed; top:0; left:0; width:100vw; height:100vh; z-index:1; pointer-events:none; }}
-  .header {{ z-index:3; padding:16px; text-align:center; background:linear-gradient(to bottom, rgba(15,23,42,0.85), transparent); }}
-  .badge {{ display:inline-block; padding:6px 16px; border-radius:20px; background:rgba(56,189,248,0.15); border:1px solid rgba(56,189,248,0.4); color:#38bdf8; font-weight:bold; font-size:15px; }}
+  .header {{ z-index:3; padding:16px; display:flex; justify-content:center; align-items:center; gap:10px; background:linear-gradient(to bottom, rgba(15,23,42,0.85), transparent); }}
+  .badge {{ padding:6px 14px; border-radius:20px; background:rgba(56,189,248,0.15); border:1px solid rgba(56,189,248,0.4); color:#38bdf8; font-weight:bold; font-size:14px; }}
+  #langBtn {{ padding:6px 14px; border-radius:20px; background:rgba(236,72,153,0.2); border:1px solid #ec4899; color:#fff; font-weight:bold; font-size:14px; cursor:pointer; }}
   .bottom-panel {{ z-index:3; padding:16px 16px 28px; background:linear-gradient(to top, rgba(15,23,42,0.95) 60%, transparent); display:flex; flex-direction:column; align-items:center; gap:14px; }}
   .msg-box {{ width:100%; max-width:440px; padding:14px 18px; background:rgba(30,41,59,0.85); border:1px solid rgba(148,163,184,0.25); border-radius:18px; font-size:16px; line-height:1.5; text-align:center; color:#f8fafc; }}
   #micBtn {{ width:76px; height:76px; border-radius:50%; border:none; background:linear-gradient(135deg, #ec4899, #8b5cf6); color:#fff; font-size:32px; box-shadow:0 8px 25px rgba(236,72,153,0.5); cursor:pointer; }}
@@ -60,9 +66,12 @@ async def index():
 </head>
 <body>
   <canvas id="canvas"></canvas>
-  <div class="header"><div class="badge" id="status">جاري تحميل نور HD... ✨</div></div>
+  <div class="header">
+    <div class="badge" id="status">نور جاهزة للقصف 🔥</div>
+    <button id="langBtn">الاستماع: عربي 🇸🇦</button>
+  </div>
   <div class="bottom-panel">
-    <div class="msg-box" id="replyBox">اضغط على زر المايكروفون وتكلم معي...</div>
+    <div class="msg-box" id="replyBox">اضغط المايكروفون وتكلم بالعربي أو التركي...</div>
     <button id="micBtn">🎤</button>
   </div>
 
@@ -70,7 +79,20 @@ async def index():
 const statusEl = document.getElementById('status');
 const replyBox = document.getElementById('replyBox');
 const micBtn = document.getElementById('micBtn');
+const langBtn = document.getElementById('langBtn');
 let model = null, audioCtx = null, currentMouth = 0, smoothMouth = 0, isTalking = false;
+let currentLang = 'ar-SA';
+
+langBtn.onclick = () => {{
+  if (currentLang === 'ar-SA') {{
+    currentLang = 'tr-TR';
+    langBtn.innerText = 'Dinleme: Türkçe 🇹🇷';
+  }} else {{
+    currentLang = 'ar-SA';
+    langBtn.innerText = 'الاستماع: عربي 🇸🇦';
+  }}
+  if (rec) rec.lang = currentLang;
+}};
 
 async function startNoor() {{
   try {{
@@ -90,7 +112,6 @@ async function startNoor() {{
     model.scale.set(scale);
     model.x = (window.innerWidth - model.width) / 2;
     model.y = window.innerHeight * 0.03;
-    statusEl.innerText = 'نور السحابية جاهزة ✨';
 
     if (model.internalModel.motionManager) {{
       model.internalModel.motionManager.stopAllMotions();
@@ -106,7 +127,6 @@ async function startNoor() {{
       core.setParameterValueById('ParamMouthForm', smileVal);
     }}
 
-    // تطبيق نفس معادلة الكمبيوتر (noor_desktop.py) قبل التحديث وبعده
     const origUpdate = model.internalModel.update.bind(model.internalModel);
     model.internalModel.update = function(dt, now) {{
       const speaking = Boolean(isTalking && currentMouth > 0.025);
@@ -115,13 +135,12 @@ async function startNoor() {{
       }} else {{
         smoothMouth = 0.0;
       }}
-      const sm = speaking ? 0.35 : 0.0;
+      const sm = speaking ? 0.2 : -0.15;
       forceParams(smoothMouth, sm);
       origUpdate(dt, now);
       forceParams(smoothMouth, sm);
     }};
   }} catch (err) {{
-    statusEl.innerText = 'تنبيه تحميل الشخصية';
     replyBox.innerText = 'السبب: ' + (err.message || err);
   }}
 }}
@@ -129,15 +148,16 @@ window.addEventListener('load', startNoor);
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const rec = SR ? new SR() : null;
-if (rec) {{ rec.lang = 'ar-SA'; rec.interimResults = false; }}
+if (rec) {{ rec.lang = currentLang; rec.interimResults = false; }}
 
 micBtn.onclick = () => {{
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   if (audioCtx.state === 'suspended') audioCtx.resume();
   if (!rec) {{ replyBox.innerText = 'يرجى فتح الرابط في متصفح Google Chrome'; return; }}
   try {{
+    rec.lang = currentLang;
     micBtn.classList.add('active');
-    statusEl.innerText = 'أسمعك الآن... 🎙️';
+    statusEl.innerText = currentLang === 'tr-TR' ? 'Dinliyorum... 🎙️' : 'أسمعك الآن... 🎙️';
     rec.start();
   }} catch(e) {{}}
 }};
@@ -146,21 +166,21 @@ if (rec) {{
   rec.onresult = async (e) => {{
     micBtn.classList.remove('active');
     const txt = e.results[0][0].transcript;
-    replyBox.innerText = 'أنت: ' + txt;
-    statusEl.innerText = 'نور تفكر... 💭';
+    replyBox.innerText = txt;
+    statusEl.innerText = currentLang === 'tr-TR' ? 'Cevap hazırlanıyor... 🔥' : 'تجهز القصف... 🔥';
     try {{
       const fd = new FormData();
       fd.append('text', txt);
       const r = await fetch('/chat', {{ method: 'POST', body: fd }});
       const j = await r.json();
       replyBox.innerText = j.reply;
-      statusEl.innerText = 'نور تتحدث... 🔊';
+      statusEl.innerText = '🔊';
       await playSyncedAudio(j.audio_b64);
     }} catch (err) {{
       statusEl.innerText = 'خطأ في الاتصال بالسيرفر';
     }}
   }};
-  rec.onerror = () => {{ micBtn.classList.remove('active'); statusEl.innerText = 'اضغط المايكروفون وتكلم'; }};
+  rec.onerror = () => {{ micBtn.classList.remove('active'); statusEl.innerText = 'نور جاهزة للقصف 🔥'; }};
 }}
 
 async function playSyncedAudio(b64) {{
@@ -205,7 +225,7 @@ async function playSyncedAudio(b64) {{
     clearInterval(syncTimer);
     isTalking = false;
     currentMouth = 0;
-    statusEl.innerText = 'نور السحابية جاهزة ✨';
+    statusEl.innerText = 'نور جاهزة للقصف 🔥';
   }};
 }}
 </script>
@@ -221,7 +241,11 @@ async def chat(text: str = Form(...)):
         contents=f"{SYSTEM_PROMPT}\nالمستخدم: {text}"
     )
     reply = re.sub(r"\[CMD:.*?\]", "", resp.text).strip()
-    comm = edge_tts.Communicate(reply, "ar-SY-AmanyNeural", pitch="+4Hz", rate="+2%")
+    is_arabic = bool(re.search(r"[\u0600-\u06FF]", reply))
+    voice = "ar-SY-AmanyNeural" if is_arabic else "tr-TR-EmelNeural"
+    pitch = "+2Hz" if is_arabic else "+4Hz"
+    rate = "+6%" if is_arabic else "+8%"
+    comm = edge_tts.Communicate(reply, voice, pitch=pitch, rate=rate)
     buf = io.BytesIO()
     async for chunk in comm.stream():
         if chunk["type"] == "audio":
