@@ -91,33 +91,33 @@ async function startNoor() {{
     model.y = window.innerHeight * 0.03;
     statusEl.innerText = 'نور السحابية جاهزة ✨';
 
-    // إيقاف الحركات العشوائية التلقائية للموديل وقفل الفم على 0.0 أثناء الصمت
     if (model.internalModel.motionManager) {{
       model.internalModel.motionManager.stopAllMotions();
       model.internalModel.motionManager.groups.idle = null;
-    }}
-    const core = model.internalModel.coreModel;
-    const mouthParams = ['ParamMouthOpenY', 'ParamMouthOpen', 'PARAM_MOUTH_OPEN_Y'];
-    if (core._model && core._model.parameters) {{
-      for (let i = 0; i < core._model.parameters.count; i++) {{
-        const id = core._model.parameters.ids[i];
-        if (id.toLowerCase().includes('mouth') && id.toLowerCase().includes('open') && !mouthParams.includes(id)) {{
-          mouthParams.push(id);
-        }}
+      if (model.internalModel.motionManager.expressionManager) {{
+        model.internalModel.motionManager.expressionManager.stopAllExpressions();
       }}
     }}
 
+    const core = model.internalModel.coreModel;
+    function forceParams(mouthVal, smileVal) {{
+      core.setParameterValueById('ParamMouthOpenY', mouthVal);
+      core.setParameterValueById('ParamMouthForm', smileVal);
+    }}
+
+    // تطبيق نفس معادلة الكمبيوتر (noor_desktop.py) قبل التحديث وبعده
     const origUpdate = model.internalModel.update.bind(model.internalModel);
     model.internalModel.update = function(dt, now) {{
-      origUpdate(dt, now);
-      if (isTalking) {{
-        smoothMouth += (currentMouth - smoothMouth) * 0.65;
+      const speaking = Boolean(isTalking && currentMouth > 0.025);
+      if (speaking) {{
+        smoothMouth += (currentMouth - smoothMouth) * 0.72;
       }} else {{
         smoothMouth = 0.0;
       }}
-      for (const pid of mouthParams) {{
-        core.setParameterValueById(pid, smoothMouth);
-      }}
+      const sm = speaking ? 0.35 : 0.0;
+      forceParams(smoothMouth, sm);
+      origUpdate(dt, now);
+      forceParams(smoothMouth, sm);
     }};
   }} catch (err) {{
     statusEl.innerText = 'تنبيه تحميل الشخصية';
